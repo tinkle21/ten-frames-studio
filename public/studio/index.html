@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ten Frames Studio</title>
+<meta name="description" content="Chat, make images and make video with open-weight models, on the Colab machine that comes with your own Google plan.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;650;800&display=swap">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="themes.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="M3 6h12v12H3zM15 11l6-4v10l-6-4"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 4.500v5h4v-5zM7 14.500v5h4v-5z"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9M7 6.5a8 8 0 1 0 10 0"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path d="M14 7a4 4 0 0 1 5-3l-2.500 2.500 1 2 2 1L22 7a4 4 0 0 1-5.500 4.500L8 20l-3-3 8.500-8.500A4 4 0 0 1 14 7z"/></symbol>
+  <symbol id="i-get" viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-ready" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M8 12l6-6a3 3 0 0 1 4 4l-8 8a5 5 0 0 1-7-7l7-7"/></symbol>
+</svg>
+
+<div id="welcome">
+  <label class="themepick corner">Theme</label>
+  <p class="name"><a href="/">Ten Frames</a> Studio</p>
+  <h1>Run open-weight AI models on your own Google plan</h1>
+  <p>Chat with a model that can see pictures, make and edit images, and make short videos. It all runs on the Colab machine that comes with your Google plan, and everything is saved in your own Google Drive.</p>
+  <p>Google will ask you to allow Colab and Google Drive. <strong>Tick both boxes.</strong> The app can only see Drive files it made itself.</p>
+  <p><button type="button" id="signIn">Sign in with Google</button></p>
+  <p id="signNote" role="alert"></p>
+  <p class="small">Free Google accounts can run the smaller models, but Colab's <a href="https://research.google.com/colaboratory/faq.html" target="_blank" rel="noopener">rules</a> don't allow free machines to be used through another website, so Google may stop yours. Paid plans don't have this limit. <a href="/privacy.html">Privacy policy</a></p>
+</div>
+
+<div id="app" hidden>
+  <aside id="side">
+    <p class="name"><a href="/">Ten Frames</a> Studio</p>
+    <nav aria-label="Main" id="nav"></nav>
+    <div id="history"><button type="button" id="newChat" class="second">New chat</button><ul id="chats" aria-label="Your chats"></ul></div>
+    <nav aria-label="Settings" id="low"></nav>
+    <p class="small"><a href="/privacy.html">Privacy policy</a></p>
+  </aside>
+  <div id="middle">
+    <div id="bar"><header id="top"></header><label class="themepick">Theme</label></div>
+    <div id="notice" role="alert" hidden></div>
+    <section id="track" aria-label="Getting ready" hidden></section>
+    <main id="page" tabindex="-1"></main>
+  </div>
+  <aside id="models" aria-label="Models"></aside>
+</div>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

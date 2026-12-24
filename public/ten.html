@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ten Frames</title>
+<meta name="description" content="Turn a list of ten prompts into ten images, using the GPU that comes with your own Google AI plan.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;650;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="name">Ten Frames</p>
+  <p id="lamp" hidden><span id="lampText"></span> <button type="button" id="offNow" class="plain">Turn off</button></p>
+  <p id="account" hidden><span id="tier"></span> <button type="button" id="signOut" class="plain">Sign out</button></p>
+</header>
+<p id="renew" role="alert" hidden>Google needs you to sign in again to keep going. <button type="button" id="renewBtn">Sign in again</button></p>
+
+<main>
+  <nav aria-label="Steps"><ol id="steps">
+    <li>Sign in</li><li>Check your GPU</li><li>Add prompts</li><li>Make images</li><li>Finish</li>
+  </ol></nav>
+
+  <div id="panel">
+    <section data-step="0">
+      <h1 tabindex="-1">Ten prompts in, ten images out</h1>
+      <p>Your images are made on a Google GPU from your own Google AI plan, then saved to your own Google Drive. There is nothing to install.</p>
+      <p>Google will ask you to allow two things. <strong>Tick both boxes.</strong></p>
+      <ul>
+        <li><strong>Colab</strong>, to switch your GPU on and off.</li>
+        <li><strong>Google Drive</strong>, only for files this app creates. It can't see your other files.</li>
+      </ul>
+    </section>
+
+    <section data-step="1" hidden>
+      <h1 tabindex="-1">Is an L4 GPU in your plan?</h1>
+      <p id="check" class="answer" role="status">Checking with Google.</p>
+      <p id="checkHelp"></p>
+    </section>
+
+    <section data-step="2" hidden>
+      <h1 tabindex="-1">What should we make?</h1>
+      <p>Write up to 10 prompts, one on each line, or open a text file. The GPU stays off until the next step.</p>
+      <label for="prompts">Prompts</label>
+      <textarea id="prompts" rows="10" spellcheck="true" aria-describedby="count"></textarea>
+      <p id="count" role="status"></p>
+      <div class="row">
+        <button type="button" id="openFile" class="second">Open a .txt file</button>
+        <input type="file" id="file" accept=".txt,text/plain" hidden>
+        <button type="button" id="example" class="second">Use example prompts</button>
+      </div>
+      <fieldset><legend>Shape</legend>
+        <label><input type="radio" name="size" value="1024x1024" checked> Square</label>
+        <label><input type="radio" name="size" value="832x1248"> Tall</label>
+        <label><input type="radio" name="size" value="1248x832"> Wide</label>
+      </fieldset>
+    </section>
+
+    <section data-step="3" hidden>
+      <h1 tabindex="-1" id="makeTitle">Ready to switch on your GPU</h1>
+      <p id="makeText">This starts using the Colab compute units in your plan. The first time takes longest, because the model is about 18 GB. Keep this tab open while it works.</p>
+      <ul id="work" hidden></ul>
+      <p id="problem" role="alert" hidden></p>
+    </section>
+
+    <section data-step="4" hidden>
+      <h1 tabindex="-1" id="endTitle">Your images are in your Drive</h1>
+      <p id="endText"></p>
+      <p><a id="folder" target="_blank" rel="noopener" hidden>Open the folder in Google Drive</a></p>
+    </section>
+
+    <ol id="sheet" aria-label="Your ten frames"></ol>
+
+    <div id="actions">
+      <button type="button" id="back" class="second">Back</button>
+      <button type="button" id="next">Next</button>
+    </div>
+  </div>
+</main>
+<footer><p>Images are made with Qwen-Image-2.1 running in Unsloth. The model's licence allows non-commercial use only. This is a prototype and isn't made by Google, Qwen or Unsloth. <a href="/privacy.html">Privacy policy</a></p></footer>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

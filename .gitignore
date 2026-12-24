@@ -1,0 +1,8 @@
+node_modules/
+.netlify/
+__pycache__/
+*.pyc
+.env*
+.claude/
+popup.png
+*.log
