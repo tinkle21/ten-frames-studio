@@ -1,3 +1,4 @@
+import { pass, refusal } from '../invite.js'
 import * as g from './google.js'
 import { $, h, icon, bar, markdown } from './dom.js'
 import { MODELS, MACHINES, readPlan, fit, modelById, downloadSize, smallestFor, gb, machineOf } from './models.js'
@@ -734,10 +735,11 @@ function draw() { if (!S.plan) return; drawNav(); drawChats(); drawTop(); drawNo
 setInterval(() => { if (S.plan) { drawTop(); drawNotice(); if (S.booting) drawTrack() } }, 5000)
 
 // ---------- sign in ----------
+refusal().then((why) => { if (why) { $('signIn').hidden = true; $('signNote').textContent = why } })
 $('signIn').onclick = async () => {
   const note = $('signNote'); const btn = $('signIn'); note.textContent = ''; btn.disabled = true
   try {
-    await g.signIn(); note.textContent = 'Checking your plan and opening your saved work.'
+    await g.signIn(); await pass(g.auth.token); note.textContent = 'Checking your plan and opening your saved work.'
     const [{ specs, tier }] = await Promise.all([g.plan(), loadDrive()])
     S.tier = tier; S.plan = readPlan(specs, tier); S.chat = { file: null, title: '', messages: [], pending: null }
     if (S.settings.machine && !S.plan.machines.find((m) => m.id === S.settings.machine)?.eligible) S.settings.machine = null

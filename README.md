@@ -16,7 +16,7 @@ Browser ── Google sign-in, Drive, starting and stopping the machine ──> 
 - **The website** is plain HTML, CSS and JavaScript, with no framework and no build step.
 - **The function** (`netlify/functions/run.mjs`) passes messages to Colab, because Google's address doesn't accept calls from browsers. It stores nothing.
 - **The worker** (`public/studio/worker.py`) is sent to the machine when it starts. It installs [Unsloth](https://github.com/unslothai/unsloth), loads the model, does the work and saves the results to Drive.
-- **There is no database.** Everything is kept in the person's own Drive, in files this app made.
+- **Chats, pictures, videos and settings are never stored by the site.** They are kept in the person's own Drive, in files this app made.
 
 ## Before you run your own copy
 
@@ -31,6 +31,10 @@ Browser ── Google sign-in, Drive, starting and stopping the machine ──> 
 3. Put your client ID in `public/config.js`. The one in this repository only works on the original site.
 4. Change the contact address in `public/privacy.html` to your own.
 5. Deploy the folder to Netlify. There is nothing to build.
+
+### Personal links (optional)
+
+To let in only people you invite, make a long random key, keep it safe, and set the Netlify environment variable `INVITE_OWNER_HASH` to its SHA-256 in hex. Then open `/owner` on your site and enter the key. You get 100 personal links to copy, name, turn off and free up. Each belongs to the first Google account that uses it. Without the variable, the site is open to anyone.
 
 ## Security
 

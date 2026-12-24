@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Personal links | Ten Frames</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;650;800&display=swap">
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/owner.css">
+</head>
+<body>
+<header>
+  <p class="name">Ten Frames</p>
+  <h1>Personal links</h1>
+</header>
+<form id="enter">
+  <label for="key">Your owner key</label>
+  <p class="row"><input id="key" type="password" autocomplete="current-password" required><button>Open</button></p>
+</form>
+<div id="list" hidden>
+  <form id="give">
+    <label for="who">Who is the next link for?</label>
+    <p class="row"><input id="who" maxlength="60" autocomplete="off" required><button>Copy a link for them</button></p>
+  </form>
+  <p id="count"></p>
+  <table>
+    <thead><tr><th>Link</th><th>For</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<p id="note" role="status"></p>
+<script type="module" src="/owner.js"></script>
+</body>
+</html>

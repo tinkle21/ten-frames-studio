@@ -1,5 +1,6 @@
 // Everything that talks to Google. The sign-in token lives only in this tab's memory.
 import { GOOGLE_CLIENT_ID } from './config.js'
+import { pass } from './invite.js'
 const API = 'https://colaboratory.googleapis.com/v1beta'
 const DRIVE = 'https://www.googleapis.com/drive/v3'
 const SCOPES = ['https://www.googleapis.com/auth/colaboratory', 'https://www.googleapis.com/auth/drive.file']
@@ -69,9 +70,10 @@ export async function stopRuntime() {
 
 const b64 = (text) => { let s = ''; for (const b of new TextEncoder().encode(text)) s += String.fromCharCode(b); return btoa(s) }
 async function python(code) {
+  const mine = await pass(auth.token)
   let res
   try {
-    res = await fetch('/api/run', { method: 'POST', headers: { Authorization: `Bearer ${auth.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ session: `${RUNTIME}/sessions/ten-frames`, code }) })
+    res = await fetch('/api/run', { method: 'POST', headers: { Authorization: `Bearer ${auth.token}`, 'X-Pass': mine, 'Content-Type': 'application/json' }, body: JSON.stringify({ session: `${RUNTIME}/sessions/ten-frames`, code }) })
   } catch { throw new Problem('BUSY', 'The connection dropped.') }
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Problem(body.code || 'BUSY', body.message || 'Colab did not answer.')

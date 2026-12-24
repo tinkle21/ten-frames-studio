@@ -1,1 +1,1 @@
-{ "name": "ten-frames", "private": true, "license": "AGPL-3.0-only", "type": "module", "scripts": { "test": "node --test tests/" } }
+{ "name": "ten-frames", "private": true, "license": "AGPL-3.0-only", "type": "module", "dependencies": { "@netlify/blobs": "11.1.15" }, "scripts": { "test": "node --test tests/" } }

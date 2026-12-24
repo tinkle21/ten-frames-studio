@@ -42,7 +42,7 @@ with sync_playwright() as p:
         g.add_init_script("const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t>=3000?120:t,...a)")
         g.on("pageerror", lambda e: errors.append(str(e))); g.on("console", lambda m: errors.append(m.text) if m.type == "error" and "404" not in m.text else None)
         c.route("https://accounts.google.com/**", lambda r: r.fulfill(body=GSI, content_type="text/javascript"))
-        c.route("https://colaboratory.googleapis.com/**", f.google); c.route("https://www.googleapis.com/**", f.google); c.route("**/api/run", f.run)
+        c.route("https://colaboratory.googleapis.com/**", f.google); c.route("https://www.googleapis.com/**", f.google); c.route("**/api/run", f.run); c.route("**/api/invite", getattr(f, "invite", lambda r: r.fulfill(json={"state": "open", "pass": "open"})))
         c.route("**/config.js", lambda r: r.fulfill(body="export const GOOGLE_CLIENT_ID='test'", content_type="text/javascript"))
         g.goto(URL); return g
     nxt = lambda g: g.locator("#next")

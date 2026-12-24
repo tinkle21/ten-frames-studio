@@ -1,6 +1,7 @@
 // Passes one short piece of code to the signed-in person's own Colab machine.
 // Google's endpoint does not accept calls from browsers, so this forwards them.
 // The Google sign-in token is only passed on; it is never stored or logged.
+import { checkPass, on, say } from '../lib/invites.mjs'
 const UPSTREAM = 'https://colaboratory.googleapis.com/mcp'
 const SESSION = /^runtimes\/ten-frames(?:-studio)?\/sessions\/ten-frames$/
 const MAX_BODY = 200_000
@@ -21,6 +22,7 @@ export default async (req) => {
   if (!/^Bearer [\w.~+/=-]{20,}$/.test(auth)) return reply(401, { code: 'SIGN_IN', message: 'Sign in with Google first.' })
   const origin = req.headers.get('origin')
   if (origin && origin !== new URL(req.url).origin) return reply(403, { code: 'ORIGIN', message: 'Not allowed.' })
+  if (on() && !(await checkPass(req.headers.get('x-pass'), auth.slice(7)))) return reply(403, { code: 'INVITE', message: say.none })
   const raw = await req.text()
   if (raw.length > MAX_BODY) return reply(413, { code: 'TOO_LARGE', message: 'The request is too large.' })
   let body

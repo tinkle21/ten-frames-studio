@@ -1,5 +1,6 @@
 // Sign-in, the person's Colab machine, and their Drive. The sign-in token lives only in this tab's memory.
 import { GOOGLE_CLIENT_ID } from '../config.js'
+import { pass } from '../invite.js'
 const API = 'https://colaboratory.googleapis.com/v1beta'
 const DRIVE = 'https://www.googleapis.com/drive/v3'
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files'
@@ -102,9 +103,10 @@ export async function talk({ put = {}, start = false, reply = null, offset = 0, 
   const token = auth.token; const fresh = token !== tokenSent || start
   const worker = start ? await (await fetch('/studio/worker.py', { cache: 'no-cache' })).text() : undefined
   const data = b64(JSON.stringify({ root: ROOT, runtime: RUNTIME, put, worker, reply, offset, rev, wait: hold, ...(fresh && { token, left: (auth.until - Date.now()) / 1000 }) }))
+  const mine = await pass(token)
   let res
   try {
-    res = await fetch('/api/run', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ session: `${RUNTIME}/sessions/ten-frames`, code: PROGRAM.replace('%DATA%', () => data) }) })
+    res = await fetch('/api/run', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'X-Pass': mine, 'Content-Type': 'application/json' }, body: JSON.stringify({ session: `${RUNTIME}/sessions/ten-frames`, code: PROGRAM.replace('%DATA%', () => data) }) })
   } catch { throw new Problem('BUSY', 'The connection dropped.') }
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw new Problem(res.status === 429 ? 'BUSY' : body.code || 'BUSY', body.message || 'Colab did not answer.')

@@ -6,6 +6,7 @@ csp = tomllib.load(open(os.path.join(HERE, "..", "netlify.toml"), "rb"))["header
 class S(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def end_headers(self): [self.send_header(k, v) for k, v in csp.items()]; super().end_headers()
+    def do_POST(self): self.rfile.read(int(self.headers["Content-Length"])); self.send_response(200); self.end_headers(); self.wfile.write(b'{"state": "open", "pass": "open"}')   # /api/invite when links are not in use
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(S, directory=PUB)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f"http://localhost:{srv.server_port}/studio/"; PIC = open(os.path.join(HERE, "..", "..", "generated_images", "image_20261223_103415.png"), "rb").read()
 GSI = "window.google={accounts:{oauth2:{initTokenClient:o=>({requestAccessToken(){setTimeout(()=>o.callback({access_token:'ya29.'+'a'.repeat(30),expires_in:3600}),20)}}),hasGrantedAllScopes:()=>true}}}"
@@ -80,7 +81,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={"width": w, "height": h}); g = c.new_page(); g.set_default_timeout(8000); expect.set_options(timeout=8000)
         if fast: g.add_init_script("const st=window.setTimeout;window.setTimeout=(f,t,...a)=>st(f,t>=1000?150:t,...a)")
         g.on("pageerror", lambda e: errors.append(str(e))); g.on("console", lambda m: errors.append(m.text) if m.type == "error" and not re.search("404|410|504", m.text) else None)
-        c.route("https://accounts.google.com/**", lambda r: r.fulfill(body=GSI, content_type="text/javascript")); c.route("https://colaboratory.googleapis.com/**", f.google); c.route("https://www.googleapis.com/**", f.google); c.route("**/api/run", f.run); c.route("https://huggingface.co/**", hub)
+        c.route("https://accounts.google.com/**", lambda r: r.fulfill(body=GSI, content_type="text/javascript")); c.route("https://colaboratory.googleapis.com/**", f.google); c.route("https://www.googleapis.com/**", f.google); c.route("**/api/run", f.run); c.route("**/api/invite", getattr(f, "invite", lambda r: r.fulfill(json={"state": "open", "pass": "open"}))); c.route("https://huggingface.co/**", hub)
         g.goto(URL); before and g.locator("#welcome .themepick select").select_option(before); g.locator("#signIn").click(); expect(g.locator("#app")).to_be_visible(); return g
     def shot(g, n): assert not re.search(r"\b(false|undefined|NaN|null)\b", g.locator("#app").inner_text()), n; assert g.evaluate("[...document.querySelectorAll('.model')].every(e=>e.scrollHeight<=e.clientHeight+1)"), n + " squashed"; g.wait_for_timeout(150); g.screenshot(path=f"{SHOTS}/s-{n}.png")
     nav = lambda g, n: g.locator("#nav").get_by_role("button", name=n).click()
@@ -140,6 +141,34 @@ with sync_playwright() as p:
         g.wait_for_timeout(1500); assert sum(x["name"] == "ten-frames-settings.json" for x in f.files.values()) == 1, "only one settings file"
         one = next(x for x in f.files.values() if x["name"] == "ten-frames-settings.json"); f.files["old"] = dict(one); g2 = page(f); expect(g2.locator("#chats li")).to_have_count(1); expect(g2.locator("#chats")).not_to_contain_text("settings")
         n = page(Fake(gpus=("T4",)), 360, 780); n.locator("#say").fill("hi"); n.get_by_role("button", name="Start machine and send").click(); expect(n.locator("#top .inuse")).to_be_visible(timeout=20000); assert n.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    def t_invite():
+        CODE = "7-abcdefghijklmnop"; seen = []
+        def gate(r):
+            q = r.request; code = json.loads(q.post_data)["code"]; signed = "authorization" in q.headers; seen.append((code, signed)); no = lambda s, m: r.fulfill(status=403, json={"code": "INVITE", "state": s, "message": m})
+            return no("none", "by invitation") if not code else no("taken", "another Google account") if signed and code.startswith("8") else r.fulfill(json={"state": "ok", "pass": "PASS" if signed else None})
+        def ctx(path):
+            f = Fake(gpus=("T4",)); f.runs = []; c = b.new_context(viewport={"width": 1280, "height": 860}, permissions=["clipboard-read", "clipboard-write"]); g = c.new_page(); g.set_default_timeout(8000); g.on("pageerror", lambda e: errors.append(str(e)))
+            c.route("https://accounts.google.com/**", lambda r: r.fulfill(body=GSI, content_type="text/javascript")); c.route("https://colaboratory.googleapis.com/**", f.google); c.route("https://www.googleapis.com/**", f.google); c.route("https://huggingface.co/**", hub); c.route("**/api/invite", gate)
+            c.route("**/api/run", lambda r: (f.runs.append(r.request.headers.get("x-pass")), f.run(r))); g.goto(URL + path); return f, g
+        f, g = ctx(""); expect(g.locator("#signNote")).to_contain_text("by invitation"); expect(g.locator("#signIn")).to_be_hidden(); g.screenshot(path=f"{SHOTS}/s-34-no-invite.png")
+        f, g = ctx("#" + CODE); assert g.url == URL, g.url; expect(g.locator("#signIn")).to_be_visible(); g.reload(); g.locator("#signIn").click(); expect(g.locator("#app")).to_be_visible(); assert (CODE, True) in seen
+        msg(g).fill("hi"); g.get_by_role("button", name="Start machine and send").click(); expect(g.locator("#track")).to_be_visible(); expect(g.locator("#top .inuse")).to_be_visible(timeout=30000); assert f.runs and set(f.runs) == {"PASS"}, f.runs
+        f, g = ctx("#8-abcdefghijklmnop"); g.locator("#signIn").click(); expect(g.locator("#signNote")).to_contain_text("another Google account"); expect(g.locator("#app")).to_be_hidden(); assert not f.runs
+        # the owner's page
+        rows = [{"n": i, "code": f"{i}-abcdefghijklmnop", "name": "", "given": None, "off": False, "used": None} for i in range(1, 101)]; rows[0].update(name="Me", given="2026-12-24", used="2026-12-24")
+        def owner(r):
+            if r.request.headers.get("authorization") != "Bearer right-key-right-key-right": return r.fulfill(status=401, json={"message": "That key is not right."})
+            d = json.loads(r.request.post_data); x = rows[d["n"] - 1] if "n" in d else {}
+            if d.get("given"): x["given"] = "2026-12-25"
+            if "off" in d: x["off"] = d["off"]
+            if "name" in d: x["name"] = d["name"]
+            if d.get("free"): x.update(name="", given=None, used=None)
+            r.fulfill(json={"links": rows})
+        g.context.route("**/api/owner", owner); g.goto(URL.replace("studio/", "owner.html")); g.fill("#key", "wrong-key-wrong-key-wrong"); g.get_by_role("button", name="Open").click(); expect(g.locator("#note")).to_contain_text("not right")
+        g.fill("#key", "right-key-right-key-right"); g.get_by_role("button", name="Open").click(); expect(g.locator("#rows tr")).to_have_count(100); g.fill("#who", "Priya <b>"); g.get_by_role("button", name="Copy a link for them").click(); expect(g.locator("#note")).to_contain_text("Copied link 2")
+        assert g.evaluate("navigator.clipboard.readText()") == URL + "#2-abcdefghijklmnop"; two = g.locator("#rows tr").nth(1); expect(two).to_contain_text("Priya <b>"); two.get_by_role("button", name="Turn off").click(); expect(two).to_contain_text("Turned off"); g.screenshot(path=f"{SHOTS}/s-35-owner.png")
+        one = g.locator("#rows tr").first; one.get_by_role("button", name="Free up").click(); expect(one).to_contain_text("In use"); one.get_by_role("button", name="Yes, free it").click(); expect(one).to_contain_text("Free")
+        g.set_viewport_size({"width": 360, "height": 780}); assert g.evaluate("document.documentElement.scrollWidth <= innerWidth"); g.screenshot(path=f"{SHOTS}/s-36-owner-phone.png")
     def t_corner():
         # before anyone signs in: the home page, then the sign-in page, then the Studio
         f = Fake(); c = b.new_context(viewport={"width": 1440, "height": 900}); c.route("https://accounts.google.com/**", lambda r: r.fulfill(body=GSI, content_type="text/javascript")); h = c.new_page(); h.on("pageerror", lambda e: errors.append(str(e))); h.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
