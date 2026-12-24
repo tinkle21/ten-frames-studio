@@ -20,7 +20,7 @@ Browser ── Google sign-in, Drive, starting and stopping the machine ──> 
 
 ## Before you run your own copy
 
-- **Use a paid Colab balance.** Google's [Colab FAQ](https://research.google.com/colaboratory/faq.html) doesn't allow free machines to be used mainly through a web page like this one, and may stop them without warning.
+- **Use a paid Colab balance.** Google's [Colab FAQ](https://research.google.com/colaboratory/faq.html) doesn't allow free machines to be used mainly through a web page like this one, and may stop them without warning. This code does let free accounts start a machine, at their own risk. To turn that off, set `FREE_PLAN_ALLOWED` to `false` in `public/studio/models.js`.
 - **Check each model's licence.** Some are for non-commercial use only.
 - **You are responsible for what you make.** Google doesn't allow deepfakes on Colab.
 
@@ -51,6 +51,10 @@ python tests/studio_browser_test.py <folder for screenshots>
 ```
 
 The browser tests need Playwright for Python. Google and Colab are simulated, so no account is used. The two worker tests need Linux and Python with `requests`; put each one in a folder beside the `worker.py` it tests (`studio_worker_test.py` also needs `public/studio/google.js`).
+
+## Licence
+
+[GNU AGPL v3.0](LICENSE), the same licence as Unsloth Studio, which this project runs on. If you change this code and let others use it over a network, you must offer them your source code. Each AI model has its own licence.
 
 ## Not affiliated
 
